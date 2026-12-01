@@ -35,15 +35,15 @@ What you can check without trusting us
 - An inclusion proof: about 1 KB that shows one transaction ran in a given batch, committed inside the state root the chain stores. It reveals that transaction and nothing else in the batch. It is inspired by EIP-8288's dependency hash, but built as a Merkle tree so each transaction has its own proof.
 - A signed verdict from each member watchtower: what it decrypted and checked, verified against the chain.
 
-Evidence: PROOF.md lists every transaction hash. On a dev rollup, QoreChain verified seven batches of the current circuit, including a two-party atomic swap, a time-locked transaction and an inclusion proof that matches the chain's state root. Altered copies of the proof are refused.
+Evidence: PROOF.md lists every transaction hash. On a dev rollup (cloister-dev-5), QoreChain verified eight batches of the current circuit, including a two-party atomic swap, a swap whose second leg could not apply (both legs skipped, the fee still charged, and the circuit accepted the skip only because it proved a leg fails), a withdrawal paid on L1 and a time-locked transaction. The member watchtower re-executed all eight batches from genesis and every root matched the chain's. Inclusion proofs match the chain's state root, and altered copies are refused. A batch is final in the block that accepts its proof: 10 s from post to final and 17 s from post to money on L1, with no challenge window.
 
-What it does not do (THREAT_MODEL.md and LIMITS.md say more): privacy is from outsiders, not from members. ML-DSA signatures are checked by the watchtowers, not proven in the circuit. There is one member watchtower so far, the trusted setup is single-party, and the circuit is awaiting human review. The final rollup is created after the circuit is frozen.
+What it does not do (THREAT_MODEL.md and LIMITS.md say more): privacy is from outsiders, not from members. ML-DSA signatures are checked by the watchtowers, not proven in the circuit. There is one member watchtower so far, the dev rollups' trusted setup is single-party, and the final rollup's key comes from a single-party setup (a multi-party ceremony tool exists and was not run). The proof system (Groth16 over BLS12-381) is not post-quantum; the chain's STARK settlement is paused. Future plans are in docs/roadmap.md: a zkVM execution layer once STARK settlement returns, in-circuit hash-based signatures, a multi-party setup ceremony, more sequencers.
 
 How we cover the Protocol Builders requirements
 - ML-DSA-signed batches: every batch carries an ML-DSA-87 anchor, and every transaction is signed with ML-DSA-87
 - Withdrawal: a SHAKE-256 withdrawals tree bound into the proof, paid out with execute-withdrawal
 - Verified settlement receipt: one per batch, checked against chain state, with a public verifier
-- Watchtower: a member node that checks the hash link, every party's signature and every signed time window, and signs a verdict. Batch re-execution and alerts are planned
+- Watchtower: a member node that checks the hash link, every party's signature and every signed time window, and signs a verdict. Batch re-execution (`--replay`) and alerts (`--alerts`) are built; re-execution matched all eight batches on the dev rollup
 - ML-KEM data protection: ML-KEM-1024 envelopes enforced by the chain in private mode
 - Threat model: THREAT_MODEL.md in the repo
 ```

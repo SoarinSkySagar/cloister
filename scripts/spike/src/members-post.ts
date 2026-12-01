@@ -19,7 +19,7 @@ const args = process.argv.slice(2);
 const SEND = args.includes("--send");
 const i = args.indexOf("--id");
 const rollupId = i === -1 ? devRollupId(1) : args[i + 1]!;
-if (!rollupId.startsWith("cloister-dev-")) throw new Error("only cloister-dev-N rollups");
+if (!(rollupId.startsWith("cloister-dev-") || (rollupId === "cloister" && args.includes("--final")))) throw new Error("only cloister-dev-N rollups, or `cloister` with --final");
 
 const MEMBER_ROLES: Role[] = ["operator", "watchtower"];
 const rdk = testnetClient();

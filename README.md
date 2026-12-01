@@ -4,7 +4,7 @@
 
 Two firms swap assets, a company pays a batch of suppliers, an escrow releases on a date. **Members see the data.** Everyone else sees ciphertext, a validity proof and a post-quantum signature, and can still verify that one specific payment happened.
 
-> Built for the **Build Before Q-Day** hackathon (Protocol Builders track). Testnet (`qorechain-diana`) only. The final `cloister` rollup is created after the circuit is frozen; everything below ran on throwaway dev rollups (`cloister-dev-2` and `-3`, stopped; `cloister-dev-5`, current, runs circuit v3).
+> Built for the **Build Before Q-Day** hackathon (Protocol Builders track). Testnet (`qorechain-diana`) only. The live rollup is **`cloister`** (circuit v3, created 30 Nov UTC); `cloister-dev-5` runs the same circuit and holds earlier evidence. `cloister-dev-2` and `-3` are stopped.
 
 ## What is in it
 
@@ -21,11 +21,11 @@ Two firms swap assets, a company pays a batch of suppliers, an escrow releases o
 ```bash
 pnpm install
 pnpm --filter @cloister/receipts cli verify --all                 # every receipt and every watchtower verdict, against live chain state
-pnpm --filter @cloister/receipts cli verify-proof receipts/inclusion/cloister-dev-5-batch4-skipped-swap.json
-pnpm --filter @cloister/receipts cli check-tx receipts/inclusion/cloister-dev-5-batch4-skipped-swap.json receipts/inclusion/cloister-dev-5-batch4-skipped-swap.tx.hex
+pnpm --filter @cloister/receipts cli verify-proof receipts/inclusion/cloister-batch3-skipped-swap.json
+pnpm --filter @cloister/receipts cli check-tx receipts/inclusion/cloister-batch3-skipped-swap.json receipts/inclusion/cloister-batch3-skipped-swap.tx.hex
 ```
 
-The second command checks a real two-party atomic swap that **could not apply** (batch 4 of `cloister-dev-5`: one leg was unaffordable, so both were skipped and the fee still charged, which the circuit allows only because it proves a leg fails) against the state root QoreChain holds. The third checks that the proof is for the transaction that was signed, and says which actions applied; give it another transaction and it is refused. The older proof of an applied swap on `cloister-dev-3` still verifies too (`receipts/inclusion/cloister-dev-3-batch4-swap.json`, a version 1 proof). Change any field in that file (an amount, the batch number, remove the co-signer) and it is refused. For a page instead of a CLI: `pnpm --filter @cloister/receipts start`, then open http://127.0.0.1:8791 and paste a receipt or a proof.
+The second command checks a real two-party atomic swap that **could not apply** (batch 3 of `cloister`: one leg was unaffordable, so both were skipped and the fee still charged, which the circuit allows only because it proves a leg fails) against the state root QoreChain holds. The third checks that the proof is for the transaction that was signed, and says which actions applied; give it another transaction and it is refused. The older proof of an applied swap on `cloister-dev-3` still verifies too (`receipts/inclusion/cloister-dev-3-batch4-swap.json`, a version 1 proof). Change any field in that file (an amount, the batch number, remove the co-signer) and it is refused. For a page instead of a CLI: `pnpm --filter @cloister/receipts start`, then open http://127.0.0.1:8791 and paste a receipt or a proof.
 
 Run the tests (no chain needed):
 
@@ -38,6 +38,10 @@ python3 circuits/mutation_check.py    # removes each constraint in turn; a test 
 ## Build your own ZK rollup on QoreChain
 
 As far as we know this is the only custom-circuit ZK rollup settled by `x/rdk`, so the guide is part of the submission: [docs/zk-rollup-on-qorechain.md](docs/zk-rollup-on-qorechain.md) (what the chain accepts, the verifying key, posting, gas, withdrawals, costs, and which directories to fork). How fast a withdrawal really is: [docs/finality.md](docs/finality.md) (final in the submitting block, 17 s from post to money on L1, no challenge window).
+
+## Future plans
+
+A zkVM or EVM execution layer, signatures verified inside the circuit, a post-quantum proof, a multi-party setup ceremony and more than one sequencer are all possible next steps and are **not** built. Each is blocked by something specific (mostly the chain's accepted proof system); the table is in [docs/roadmap.md](docs/roadmap.md).
 
 ## Evidence
 

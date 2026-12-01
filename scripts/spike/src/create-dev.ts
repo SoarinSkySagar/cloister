@@ -30,8 +30,10 @@ const SEND = args.includes("--send");
 const rollupId = flag("--id") ?? devRollupId(1);
 const encodingArg = flag("--encoding");
 
-if (!isValidRollupId(rollupId) || !rollupId.startsWith("cloister-dev-")) {
-  throw new Error(`refusing id "${rollupId}": this script only creates cloister-dev-N rollups`);
+// The final rollup is `cloister` and is created with --final, deliberately. It is dedicated (not based), so it can still be stopped.
+const FINAL = args.includes("--final");
+if (!isValidRollupId(rollupId) || !(rollupId.startsWith("cloister-dev-") || (FINAL && rollupId === "cloister"))) {
+  throw new Error(`refusing id "${rollupId}": this script creates cloister-dev-N rollups, or \`cloister\` with --final`);
 }
 
 const vkDirArg = flag("--vk-dir");

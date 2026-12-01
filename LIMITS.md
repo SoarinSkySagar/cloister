@@ -4,7 +4,7 @@ Kept current as we build. Threat references are to [THREAT_MODEL.md](THREAT_MODE
 
 **Scope**
 - Testnet only (`qorechain-diana`). Nothing here has handled value.
-- The final `cloister` rollup is not created yet. Development runs on throwaway `cloister-dev-N` rollups, which are stopped for a refund. `cloister-dev-2` ran circuit v1 and is stopped; `cloister-dev-3` ran circuit v2 and is stopped. Circuit v3 (checked skips, transaction digest, new-account rule) runs on `cloister-dev-5` (8 batches verified by QoreChain on 23 Nov); `cloister-dev-3` is stopped and refunded.
+- The final rollup `cloister` was created on 30 Nov (UTC; dedicated, defi profile, zk, private) with the circuit v3 key from a **single-party** setup (the multi-party ceremony was built and rehearsed but not run). It ran 8 batches verified by QoreChain. `cloister-dev-5` (the same circuit under a longer id, 8 batches on 22 Nov) is kept active as further evidence. `cloister-dev-2` (circuit v1) and `cloister-dev-3` (circuit v2) are stopped and refunded.
 - The circuit's constraints have not had a human review. Run `go test ./...`, `python3 circuits/mutation_check.py` and read the review guide.
 - Every circuit constraint is shown necessary by a test (70 of 70 mutations caught). Tests are hand-written attacks plus a randomised differential test with a generator I wrote; neither is an audit.
 
