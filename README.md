@@ -214,7 +214,7 @@ How fast a withdrawal really is: [docs/finality.md](docs/finality.md). It is fin
 ## Future plans
 
 These are possible next steps, and none of them is built:
-- a zkVM or EVM execution layer;
+- **smart contracts through a zkEVM** (a zkVM running an EVM as the execution layer), once QoreChain can settle the proofs those provers make;
 - signatures verified inside the circuit;
 - a post-quantum proof;
 - a multi-party setup ceremony;

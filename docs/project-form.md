@@ -72,7 +72,7 @@ What it does not do (LIMITS.md says more)
 - There is one member watchtower so far, and the key comes from a single-party setup.
 - Groth16 is not post-quantum; the chain's STARK settlement is paused.
 - A withdrawal identical to one already paid is refused by the chain, and the sequencer does not stop it yet.
-Next steps are in docs/roadmap.md.
+Next steps (docs/roadmap.md): smart contracts through a zkEVM once QoreChain can settle its proofs (zkEVM provers wrap to BN254, the chain verifies BLS12-381, and STARK settlement is paused), in-circuit hash-based signatures, a post-quantum proof, a multi-party setup and more sequencers.
 ```
 
 **How it's made** (max 5000). Final version, 2 Dec.
