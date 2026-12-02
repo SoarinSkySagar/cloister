@@ -55,3 +55,12 @@ receipts/.*.epoch
 # rendered demo video and frames
 video/out/
 video/frames/
+
+# working files kept locally, not part of the project
+docs/project-form.md
+PRODUCT.md
+brand/DESIGN.md
+brand/.impeccable/
+video/RECORDING.md
+video/NARRATION.md
+video/*.srt
