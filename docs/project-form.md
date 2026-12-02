@@ -1,6 +1,6 @@
 # Project form: build.qorechain.io/projects/new
 
-Copy-paste values for the project page. Fields and limits were read from the live form on 16 Nov 2026. **Update "How it's made", kits, features and addresses as the build progresses.** The jury reads the final version, and kits and features are checked against the repo and the chain.
+Copy-paste values for the project page (final text, 2 Dec). Fields and limits were read from the live form on 16 Nov 2026. **Update "How it's made", kits, features and addresses as the build progresses.** The jury reads the final version, and kits and features are checked against the repo and the chain.
 
 To create the project you need: **name, tagline, category, description and plan**. Everything else can be added before **2 Dec 23:59 UTC**.
 
@@ -13,60 +13,88 @@ To create the project you need: **name, tagline, category, description and plan*
 Cloister
 ```
 
-**Tagline** (required, max 120; this one is 119)
+**Tagline** (required, max 120; this one is 112)
 ```
-Private ZK rollup for consortium settlement: atomic multi-party swaps, sponsored gas, post-quantum, provable inclusion.
+Private ZK rollup on QoreChain: multi-party frame transactions, sponsored gas, post-quantum, no smart contracts.
 ```
 
 **Category** (required): `Protocol Builders`
 
 **Description** (max 5000)
 ```
-Cloister is a private rollup for settlement between parties that know each other: two firms swapping assets, a company paying a batch of suppliers, an escrow that releases on a date. Members see the data. Everyone else sees only ciphertext, a validity proof and a post-quantum signature, and can still check that one specific payment happened.
+Cloister is a private ZK rollup on QoreChain, built around frame transactions. It is for settlement between parties that know each other: two firms swapping assets, a company paying its suppliers, an escrow that releases on a date. Members see the data. Everyone else sees only ciphertext, a validity proof and a post-quantum signature, and can still check that one specific transaction happened. It is live on qorechain-diana as the rollup "cloister": 12 batches verified by QoreChain.
+
+Frame transactions, the core idea
+An ordinary transaction is one signer doing one thing and paying for it. A Cloister transaction is an ordered list of frames, modelled on EIP-8141:
+- VERIFY_SENDER: who starts it (signs, uses their nonce)
+- VERIFY_PARTY: up to three co-signers; by signing, they let its actions debit their account
+- VERIFY_PAYER: a sponsor who pays the fee
+- GUARD and expiry: the batches in which it may run
+- ACTION: transfer, transfer_from, withdraw, withdraw_from, register_key. Actions marked atomic all apply or none does.
+Every signer signs the same hash of the whole transaction, once, with ML-DSA-87, however many legs it has.
+
+Why frames
+- No smart contracts. QoreChain verifies Groth16 proofs with four public inputs, so the rollup is a fixed-function circuit, not a VM. Frames give swaps, delivery-versus-payment, escrow and sponsored onboarding as data the circuit checks with fixed rules: no contract code to deploy, audit or exploit.
+- Post-quantum signatures are big (4,627 bytes for ML-DSA-87), so each party signs once for every leg. A swap is one transaction with three signatures.
+- Atomic legs need no escrow and carry no counterparty risk.
+- Sponsored gas is part of the protocol. Users holding zero QOR on L1 were onboarded in batch 0 with the treasury paying.
+- Time locks for free: "release from batch 100" and "refund until batch 100" are two ordinary transactions, and the circuit enforces the window.
 
 How it works
-- Transactions are frames, modelled on EIP-8141. One signed transaction can carry several parties: the sender, co-signers whose balances its actions may debit, and a sponsor who pays the fee. Each party signs once with ML-DSA-87, however many legs there are. Atomic legs all apply or none does, so a swap needs no escrow contract and no counterparty risk. A time lock holds a transaction until a chosen batch.
-- Posts are sealed with ML-KEM-1024 to the member set. QoreChain refuses any post that is not a proper envelope for those members.
-- Every batch is proven with Groth16 over BLS12-381, verified by QoreChain, signed with the creator's ML-DSA-87 key and anchored. Withdrawals are part of the proof, so there is no challenge window to wait out.
-- Funds are fully reserved. The rollup's supply can never exceed the L1 escrow, and the proof enforces it. The chain has no deposit path for a private ZK rollup, so members are onboarded and funded by the operator and can withdraw to L1 at any time.
+- Transactions go through a relayer to the sequencer, which checks every signature and batches them. Each batch is sealed with ML-KEM-1024 to the members (the sequencer and a member watchtower). QoreChain refuses any post that is not a proper envelope for them.
+- Every batch is proven with Groth16 over BLS12-381 (1.59 million constraints), verified by QoreChain and anchored with an ML-DSA-87 signature. The circuit enforces every frame rule that touches state. A skipped action must prove that a leg of its atomic group could not apply, so a sequencer cannot drop a valid action and keep the fee.
+- Withdrawals are part of the proof, so a batch is final in the block that accepts it. There is no challenge window.
+- Funds are fully reserved: supply can never exceed the L1 escrow, and the proof enforces it.
 
-What you can check without trusting us
-- A settlement receipt per batch, verified against live chain state in a public page and CLI.
-- An inclusion proof: about 1 KB that shows one transaction ran in a given batch, committed inside the state root the chain stores. It reveals that transaction and nothing else in the batch. It is inspired by EIP-8288's dependency hash, but built as a Merkle tree so each transaction has its own proof.
-- A signed verdict from each member watchtower: what it decrypted and checked, verified against the chain.
+What anyone can check without trusting us
+- A settlement receipt per batch, against live chain state (CLI and web page).
+- A signed verdict from the member watchtower. It decrypts every batch, re-checks every signature and re-executes the rollup from genesis against the chain's state roots (12 of 12 on cloister), with alerts for stalls, key changes and disagreements.
+- An inclusion proof (about 1 KB) that one transaction ran in a given batch, and which of its actions applied, revealing nothing else in the batch.
 
-Evidence: PROOF.md lists every transaction hash. On a dev rollup (cloister-dev-5), QoreChain verified eight batches of the current circuit, including a two-party atomic swap, a swap whose second leg could not apply (both legs skipped, the fee still charged, and the circuit accepted the skip only because it proved a leg fails), a withdrawal paid on L1 and a time-locked transaction. The member watchtower re-executed all eight batches from genesis and every root matched the chain's. Inclusion proofs match the chain's state root, and altered copies are refused. A batch is final in the block that accepts its proof: 10 s from post to final and 17 s from post to money on L1, with no challenge window.
-
-What it does not do (THREAT_MODEL.md and LIMITS.md say more): privacy is from outsiders, not from members. ML-DSA signatures are checked by the watchtowers, not proven in the circuit. There is one member watchtower so far, the dev rollups' trusted setup is single-party, and the final rollup's key comes from a single-party setup (a multi-party ceremony tool exists and was not run). The proof system (Groth16 over BLS12-381) is not post-quantum; the chain's STARK settlement is paused. Future plans are in docs/roadmap.md: a zkVM execution layer once STARK settlement returns, in-circuit hash-based signatures, a multi-party setup ceremony, more sequencers.
+Evidence (PROOF.md lists every transaction hash). On cloister:
+- a two-party atomic swap;
+- a swap whose second leg could not apply (both legs skipped, the fee charged, accepted by the circuit);
+- withdrawals paid on L1 (batch 4: final 8 s after the post, paid 14 s after it);
+- a time-locked payment;
+- in the live demo, two frame transactions in one batch.
 
 How we cover the Protocol Builders requirements
 - ML-DSA-signed batches: every batch carries an ML-DSA-87 anchor, and every transaction is signed with ML-DSA-87
-- Withdrawal: a SHAKE-256 withdrawals tree bound into the proof, paid out with execute-withdrawal
+- Withdrawal: a SHAKE-256 withdrawals tree bound into the proof, paid out on L1
 - Verified settlement receipt: one per batch, checked against chain state, with a public verifier
-- Watchtower: a member node that checks the hash link, every party's signature and every signed time window, and signs a verdict. Batch re-execution (`--replay`) and alerts (`--alerts`) are built; re-execution matched all eight batches on the dev rollup
-- ML-KEM data protection: ML-KEM-1024 envelopes enforced by the chain in private mode
-- Threat model: THREAT_MODEL.md in the repo
+- Watchtower: the member node above
+- ML-KEM data protection: ML-KEM-1024 envelopes, enforced by the chain in private mode
+- Threat model: THREAT_MODEL.md
+
+What it does not do (LIMITS.md says more)
+- Privacy is from outsiders, not from members.
+- ML-DSA signatures are checked by the sequencer and the watchtower, not inside the circuit.
+- There is one member watchtower so far, and the key comes from a single-party setup.
+- Groth16 is not post-quantum; the chain's STARK settlement is paused.
+- A withdrawal identical to one already paid is refused by the chain, and the sequencer does not stop it yet.
+Next steps are in docs/roadmap.md.
 ```
 
-**How it's made** (max 5000). Starting plan; rewrite it as the project lands.
+**How it's made** (max 5000). Final version, 2 Dec.
 ```
 What we're using
 - The circuit is gnark (Go), Groth16 over BLS12-381. QoreChain stores the verifying key in gnark's format and checks four public inputs: prev_state_root, state_root, data_hash and withdrawals_root.
-- The sequencer, relayer, wallet, watchtower, receipt verifier and explorer are TypeScript on @qorechain/rdk 0.9.0, with @qorechain/qoresign for ML-DSA-87, @qorechain/pqc and the RDK's envelope helpers for ML-KEM-1024.
-- Everything runs on the qorechain-diana testnet. The rollup uses the defi profile with zk settlement and private mode.
+- The sequencer, relayer, wallet, watchtower, receipt verifier and explorer are TypeScript on @qorechain/rdk 0.9.0, with @qorechain/qoresign for ML-DSA-87 and @qorechain/pqc, @qorechain/qoreseal and the RDK's envelope helpers for ML-KEM-1024.
+- Everything runs on the qorechain-diana testnet. cloister uses the defi profile, zk settlement, private mode and dedicated sequencing.
 
 State and transactions
-- Accounts live in a Poseidon2 sparse Merkle tree. The circuit runs four transactions per batch, up to three actions and three co-signers each.
-- The wire formats are written in spec/ with golden vectors that the Go circuit and the TypeScript code both test against.
-- Because QoreChain fixes four public inputs, the proof can't carry extra fields. So the circuit commits each batch's transaction records, the batch counter and the time window inside a reserved leaf of the state tree instead.
+- Accounts live in a Poseidon2 sparse Merkle tree and hold QOR and a test USD. A batch holds up to four frame transactions, each with up to three actions and three co-signers.
+- The frame format, state layout and inclusion proofs are written in spec/, with golden vectors that the Go circuit and the TypeScript code both test against.
+- QoreChain fixes four public inputs, so the circuit commits each batch's transaction records (with a digest of what was signed), the batch counter and the time windows inside a reserved leaf of the state tree.
 
 What was hard
-- The verifying key locks after a rollup's first batch, so we test on throwaway dev rollups that we stop for a refund, and create the real rollup after the circuit is final.
-- The circuit can't verify ML-DSA, so the watchtowers do. THREAT_MODEL.md states that limit.
-- Mutation testing (removing each constraint to see if a test fails) showed that 11 older constraints had tests that passed for the wrong reason: our honest builder stores balances as 64-bit numbers, so it couldn't build the wrapped-around values a malicious prover would. We wrote an adversarial witness builder that replays the circuit's arithmetic with every check off, and now all 37 constraints are shown necessary, each by an attack it stops.
-- The chain refuses deposits into a private ZK rollup (checked by simulation), so funding is operator-onboarded.
+- The verifying key locks after a rollup's first batch. We tested on throwaway dev rollups, stopped them for a refund, and created cloister only once the circuit was final.
+- Fitting the chain's SHAKE-256 withdrawals tree into a BLS12-381 circuit: a hand-written bit-level Keccak, most of the 1.59 million constraints.
+- Under-constrained circuits are the main risk. Removing each constraint in turn showed some tests passing for the wrong reason, so we wrote an adversarial witness builder. Now all 70 mutations are caught, and a fuzz test compares 1,500 random batches against an independent reference.
+- ML-DSA-87 is far too costly to verify in this circuit (about 60 million constraints by our measurement), so the watchtowers verify it. docs/pq-auth.md prototypes a hash-based signature the circuit can verify.
+- The chain refuses deposits into a private ZK rollup, so members are onboarded and funded by the operator.
 
-We build this AI-natively. The two of us decide and review, and Claude Code writes most of the code. AI_USAGE.md logs it, including the mistakes it made and we caught.
+We build this AI-natively. The two of us decide, plan and review, and Claude Code writes most of the code. AI_USAGE.md has the details, including the mistakes we caught.
 ```
 
 **Cover image** (optional): 16:9, at least 1200×675, up to 5 MB, JPG/PNG/WebP. Skip it for now; one is generated from the name.
@@ -78,9 +106,9 @@ We build this AI-natively. The two of us decide and review, and Claude Code writ
 | Field | Value | When |
 |---|---|---|
 | Public GitHub repository | `https://github.com/SoarinSkySagar/cloister` | Now (push first; the repo must be public with an MIT/Apache licence. Already MIT) |
-| Video (≤3 min, **required by the deadline**) | YouTube/Vimeo/Loom link | 30 Nov–1 Dec |
-| Demo | Receipt verifier or watchtower dashboard URL | When deployed |
-| Testnet addresses (up to 5 `qor1…`, one per line) | Creator/sequencer · relayer · watchtower · a sponsor · a user | After the spike creates them |
+| Video (≤3 min, **required by the deadline**) | https://youtu.be/YbcXopTey6s | Done |
+| Demo (not required by the rules) | https://explore.qore.network/tx/1B90CDC3F9ECBDF5524F08C50D4330414D13ADF81A2C1EF461206A6298BFC7BB (batch 11, proof verified on chain) | If the form asks |
+| Testnet addresses (up to 5 `qor1…`, one per line) | operator `qor16qg03qnndz6zzgz02ezda5agyrjwcyh4m3eh77` · watchtower `qor1lyu0fnsxvxvwmhwnmuvrln9st4z70dap5mzkad` · alice `qor1plfn9jpxnavtxsrwe0sg6cls5z9amy8p3tg9nu` · carol `qor18c9v2zjpryj0ygpfu45y9l0wrecpuucv6tgs6p` | **Required: add before the deadline** |
 
 ---
 
