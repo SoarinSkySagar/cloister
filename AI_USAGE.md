@@ -2,6 +2,19 @@
 
 Cloister is built AI-natively: the two team members direct, decide and review, and Claude (Claude Code, Opus) writes most of the code and docs.
 
+## Team's account (Sagar Rana, Rahul Guha)
+
+Our statement of our role; the dated log below records who did what, session by session.
+
+- **Direction and scope.** We chose the problem and the shape of the answer: a private ZK rollup rather than a sidechain or an optimistic rollup, frame transactions modelled on EIP-8141 with protocol-native gas sponsorship, the dark pool as a gated stretch goal, and the name. After discussing EIP-8288 we decided on transaction inclusion proofs (a Merkle tx root committed in the state) instead of its flat deps hash, and added co-signed watchtower receipts to the roadmap.
+- **Research we did.** We tracked the hackathon's requirements (rules, prizes, FAQ, the Protocol Builders track and its required features) and the organisers' submission checklist; asked the QoreChain team on Discord about STARK settlement, whose answer (paused on the chain) confirmed staying on Groth16; and pressed the hard questions that shaped the roadmap: smart contracts on the rollup, reusing an existing zkEVM, moving from BLS12-381 to BN254, and what a post-quantum proof would take.
+- **Planning and task management.** We broke the work into tasks and ran them in batches ("the top 5", "the next 5", the final deployment, the demo), chose which of Claude's proposals to take, and said no where we disagreed (for example, keeping the GitHub history as it is).
+- **Every spend and every on-chain step.** We approved each use of testnet stake: funding, creating and stopping every dev rollup, and creating the final rollup `cloister`.
+- **Review.** We reviewed the circuit (docs/circuit-review.md against circuit.go) and each on-chain result recorded in PROOF.md, and decided which findings to fix before submission.
+- **The live demo.** Sagar rehearsed, ran and narrated the live demo on `cloister` (batches 8 to 11) and recorded it; Rahul's machine was lined up for the multi-party trusted-setup ceremony, which in the end was not run.
+
+Claude wrote nearly all of the code and most of the docs, and did much of the technical research (the QoreChain docs, the RDK source, the live testnet) under our direction.
+
 ## Workflow
 - Planning and research: Claude researched QoreChain docs, kits, the live testnet and the competing project, and drafted design.md. The team made the product decisions.
 - Build: parallel Claude Code sessions, one per package, guided by CLAUDE.md and the `spec/` files.
