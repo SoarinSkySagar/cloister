@@ -1,5 +1,7 @@
 # Cloister
 
+[![Built on QoreChain](https://build.qorechain.io/badge/cloister.svg)](https://build.qorechain.io/p/cloister)
+
 **A private ZK rollup on QoreChain for settlement between parties that know each other: atomic multi-party swaps, sponsored gas, post-quantum signatures and proofs you can check.**
 
 Two firms swap assets, a company pays a batch of suppliers, an escrow releases on a date. **Members see the data.** Everyone else sees ciphertext, a validity proof and a post-quantum signature, and can still verify that one specific payment happened.

@@ -51,3 +51,7 @@ packages/receipts/web/app.js
 circuits/setup/cloister*/mempool.json
 circuits/setup/cloister*/proofs/
 receipts/.*.epoch
+
+# rendered demo video and frames
+video/out/
+video/frames/

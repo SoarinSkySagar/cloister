@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cloister demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Courier+Prime:wght@400;700&family=JetBrains+Mono:wght@400;600;700&display=block" rel="stylesheet">
+<style>
+:root{
+  --ink:#22205c; --ink-deep:#16153d; --ink-2:#2c2a72; --canary:#ede06a; --canary-deep:#d9c84a;
+  --paper:#f4f1e8; --stamp:#8f86ff; --stamp-deep:#4b3fb4; --black:#141414; --term:#0e0e13;
+  --green:#a9e34b; --red:#ff7b72; --dim:#9a97b8;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1920px;height:1080px;overflow:hidden;background:var(--ink-deep)}
+body{font-family:"Archivo",sans-serif;color:var(--paper);-webkit-font-smoothing:antialiased}
+.scene{position:absolute;inset:0;opacity:0;background:var(--ink-deep)}
+.grid{position:absolute;inset:0;background-image:linear-gradient(rgba(237,224,106,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(237,224,106,.045) 1px,transparent 1px);background-size:48px 48px}
+.label{position:absolute;left:96px;top:70px;font-weight:700;font-variation-settings:"wdth" 70;letter-spacing:.12em;font-size:26px;color:var(--canary)}
+.label b{color:var(--paper);font-weight:800}
+.h1{position:absolute;left:96px;top:112px;font-weight:900;font-variation-settings:"wdth" 100;font-size:84px;line-height:.95;letter-spacing:-.01em;color:var(--paper);max-width:1720px}
+.h1 em{font-style:normal;color:var(--canary)}
+.caption{position:absolute;left:0;right:0;bottom:0;height:150px;background:linear-gradient(transparent,rgba(10,10,30,.92) 38%);display:flex;align-items:flex-end;justify-content:center;padding:0 120px 46px}
+.caption span{font-family:"Archivo",sans-serif;font-weight:600;font-size:38px;line-height:1.2;text-align:center;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.6)}
+.caption span b{color:var(--canary);font-weight:800}
+.mono{font-family:"JetBrains Mono",monospace}
+.term{position:absolute;background:var(--term);border:2px solid #2f2d5c;border-radius:14px;box-shadow:0 30px 80px rgba(0,0,0,.45);overflow:hidden}
+.term .bar{height:44px;background:#1a1932;display:flex;align-items:center;gap:10px;padding:0 18px;font:600 20px "JetBrains Mono",monospace;color:var(--dim)}
+.term .bar i{width:14px;height:14px;border-radius:50%;background:#3b3970;display:inline-block}
+.term pre{font:400 23px/1.5 "JetBrains Mono",monospace;color:#e8e6dc;padding:18px 24px;white-space:pre-wrap;word-break:break-word}
+.term pre .p{color:var(--canary)} .term pre .g{color:var(--green)} .term pre .r{color:var(--red)} .term pre .d{color:var(--dim)} .term pre .s{color:var(--stamp)}
+.card{position:absolute;background:var(--ink);border:2px solid rgba(237,224,106,.35);border-radius:12px;padding:18px 24px}
+.chip{display:inline-block;font:700 20px "JetBrains Mono",monospace;padding:4px 12px;border-radius:8px;letter-spacing:.02em}
+.stamp{position:absolute;border:6px solid var(--stamp);color:var(--stamp);font-weight:900;font-variation-settings:"wdth" 100;padding:10px 26px;border-radius:10px;transform:rotate(-6deg);text-align:center;background:rgba(22,21,61,.75)}
+.stamp small{display:block;font-size:20px;letter-spacing:.22em;font-weight:700}
+.shot{position:absolute;border-radius:14px;overflow:hidden;border:2px solid #2f2d5c;box-shadow:0 30px 80px rgba(0,0,0,.5);background:#000}
+.shot img{display:block;width:100%}
+.progress{position:absolute;left:0;bottom:0;height:6px;background:var(--canary);z-index:20}
+/* form-style title */
+.form{position:absolute;left:96px;right:96px;top:90px;bottom:180px;background:var(--canary);border-radius:6px;color:var(--ink);padding:40px 64px}
+.form .big{font-weight:900;font-variation-settings:"wdth" 125;font-size:190px;line-height:.82;letter-spacing:-.03em}
+.form .rule{height:8px;background:var(--ink);margin:26px 0 14px}
+.form .row{display:flex;justify-content:space-between;font-weight:700;font-variation-settings:"wdth" 70;letter-spacing:.09em;font-size:30px}
+.form .cells{display:grid;grid-template-columns:repeat(3,1fr);border:3px solid var(--ink);margin-top:26px}
+.form .cells div{border-right:3px solid var(--ink);padding:16px 20px;min-height:140px;display:flex;flex-direction:column;justify-content:space-between}
+.form .cells div:last-child{border-right:0}
+.form .cells .k{font-weight:700;font-variation-settings:"wdth" 70;letter-spacing:.09em;font-size:24px}
+.form .cells .v{font-family:"Courier Prime",monospace;font-weight:700;font-size:40px}
+.frame{position:absolute;left:96px;width:860px;height:74px;border-radius:10px;display:flex;align-items:center;gap:22px;padding:0 24px;font-size:28px;font-weight:600;background:var(--ink);border:2px solid rgba(237,224,106,.28)}
+.frame .m{font:700 22px "JetBrains Mono",monospace;width:250px;color:var(--canary)}
+.frame.verify .m{color:var(--stamp)}
+.frame .a{margin-left:auto;font:700 18px "JetBrains Mono",monospace;color:var(--ink);background:var(--canary);padding:3px 10px;border-radius:6px}
+.big-stat{font-weight:900;font-variation-settings:"wdth" 100;font-size:72px;color:var(--canary);line-height:1}
+.small{font-size:26px;color:var(--paper);opacity:.85;font-weight:500}
+.flow-box{position:absolute;border-radius:16px;border:3px solid var(--canary);background:var(--ink);text-align:center;padding:22px}
+.flow-box h3{font-weight:900;font-variation-settings:"wdth" 80;font-size:38px;color:var(--canary);letter-spacing:.02em}
+.flow-box p{font-size:24px;margin-top:8px;color:var(--paper);opacity:.9}
+.arrow{position:absolute;height:6px;background:var(--canary);transform-origin:left center}
+.arrow:after{content:"";position:absolute;right:-6px;top:-11px;border-left:22px solid var(--canary);border-top:14px solid transparent;border-bottom:14px solid transparent}
+.txc{position:absolute;width:290px;height:110px;border-radius:12px;background:var(--paper);color:var(--ink);padding:14px 18px;font-weight:700;box-shadow:0 12px 30px rgba(0,0,0,.35)}
+.txc .t{font:700 20px "JetBrains Mono",monospace;color:var(--stamp-deep)}
+.txc .s{font-size:22px;margin-top:6px}
+.check{position:absolute;left:110px;font-size:33px;font-weight:600;display:flex;gap:18px;align-items:center}
+.check .ok{color:var(--ink);background:var(--green);font:800 22px "JetBrains Mono",monospace;padding:2px 12px;border-radius:6px}
+.tl{position:absolute;display:flex;flex-direction:column;align-items:center;gap:10px;width:300px;text-align:center}
+.tl .dot{width:34px;height:34px;border-radius:50%;background:var(--canary);box-shadow:0 0 0 8px rgba(237,224,106,.18)}
+.tl .time{font:700 30px "JetBrains Mono",monospace;color:var(--paper)}
+.tl .what{font-size:26px;font-weight:600;color:var(--canary)}
+.leg{position:absolute;left:96px;width:900px;height:96px;border-radius:12px;background:var(--ink);border:2px solid rgba(237,224,106,.3);display:flex;align-items:center;padding:0 28px;gap:24px;font-size:32px;font-weight:600}
+.leg .st{margin-left:auto;font:800 22px "JetBrains Mono",monospace;padding:4px 12px;border-radius:6px}
+.strike{position:absolute;height:5px;background:var(--red);left:120px;transform-origin:left center}
+.pill{display:inline-block;margin:0 10px 14px 0;font:700 24px "JetBrains Mono",monospace;padding:8px 16px;border-radius:10px;border:2px solid var(--canary);color:var(--canary)}
+</style>
+</head>
+<body>
+
+<!-- 1. TITLE -->
+<section class="scene" id="s1" data-start="0" data-dur="9">
+  <div class="grid"></div>
+  <div class="form" data-at="0" data-anim="up">
+    <div class="big">CLOISTER</div>
+    <div class="rule"></div>
+    <div class="row"><span>PRIVATE ZK ROLLUP ON QORECHAIN</span><span>LIVE ON qorechain-diana</span></div>
+    <div class="cells">
+      <div data-at="1.2" data-anim="fade"><span class="k">TRANSACTIONS</span><span class="v">FRAME TXS</span></div>
+      <div data-at="1.6" data-anim="fade"><span class="k">PROOF</span><span class="v">GROTH16</span></div>
+      <div data-at="2.0" data-anim="fade"><span class="k">POST-QUANTUM</span><span class="v">ML-DSA · ML-KEM</span></div>
+    </div>
+  </div>
+  <div class="stamp" style="right:230px;top:640px;font-size:64px" data-at="2.8" data-anim="pop">LIVE<small>8 BATCHES VERIFIED ON CHAIN</small></div>
+  <div class="caption"><span data-cap="0.3">Cloister: a private ZK rollup on QoreChain, with <b>frame transactions</b>, <b>sponsored gas</b> and <b>post-quantum</b> signatures.</span></div>
+</section>
+
+<!-- 2. WHAT -->
+<section class="scene" id="s2" data-start="9" data-dur="11">
+  <div class="grid"></div>
+  <div class="label" data-at="0" data-anim="fade">THE IDEA</div>
+  <div class="h1" data-at="0.2" data-anim="up">Settlement between parties<br>that <em>know each other</em>.</div>
+  <div class="card" style="left:96px;top:420px;width:540px" data-at="1.4" data-anim="up"><div class="big-stat">Swap</div><div class="small">two firms exchange assets atomically</div></div>
+  <div class="card" style="left:690px;top:420px;width:540px" data-at="1.9" data-anim="up"><div class="big-stat">Pay</div><div class="small">a company pays its suppliers in one go</div></div>
+  <div class="card" style="left:1284px;top:420px;width:540px" data-at="2.4" data-anim="up"><div class="big-stat">Release</div><div class="small">an escrow that unlocks on a set batch</div></div>
+  <div class="card" style="left:96px;top:640px;width:1728px;border-color:var(--stamp)" data-at="4.2" data-anim="up">
+    <div class="small" style="font-size:32px;opacity:1"><b style="color:var(--canary)">Members</b> read every transaction. <b style="color:var(--canary)">Everyone else</b> sees ciphertext, a validity proof and an ML-DSA-87 signature, and can still check that one payment happened.</div>
+  </div>
+  <div class="caption"><span data-cap="0.3">Built for counterparties who settle with each other.</span><span data-cap="4.2">Members see the data; the public sees ciphertext and a proof.</span></div>
+</section>
+
+<!-- 3. FRAME TRANSACTIONS -->
+<section class="scene" id="s3" data-start="20" data-dur="29">
+  <div class="grid"></div>
+  <div class="label" data-at="0" data-anim="fade">1 · <b>FRAME TRANSACTIONS</b> (MODELLED ON EIP-8141)</div>
+  <div class="h1" style="font-size:66px" data-at="0.2" data-anim="up">One transaction, many parties, <em>one signature each</em>.</div>
+  <div class="frame verify" style="top:290px" data-at="1.5" data-anim="left"><span class="m">VERIFY_SENDER</span>alice signs</div>
+  <div class="frame verify" style="top:378px" data-at="2.3" data-anim="left"><span class="m">VERIFY_PARTY</span>carol co-signs; she may be debited</div>
+  <div class="frame verify" style="top:466px" data-at="3.1" data-anim="left"><span class="m">VERIFY_PAYER</span>treasury sponsors the gas</div>
+  <div class="frame" style="top:554px" data-at="3.9" data-anim="left"><span class="m">ACTION</span>alice → carol · 5 USD<span class="a">ATOMIC</span></div>
+  <div class="frame" style="top:642px" data-at="4.7" data-anim="left"><span class="m">ACTION</span>carol → alice · 0.4 QOR<span class="a">ATOMIC</span></div>
+  <div class="card" style="left:96px;top:742px;width:860px;padding:14px 24px;border-color:var(--stamp)" data-at="6" data-anim="up"><span class="mono" style="font-size:24px;color:var(--stamp)">sighash</span><span style="font-size:26px"> covers every frame · each signer signs it once</span></div>
+  <div class="term" style="left:1010px;top:290px;width:820px;height:540px" data-at="8" data-anim="fade" data-until="17.2">
+    <div class="bar"><i></i><i></i><i></i>&nbsp;wallet · live on cloister</div>
+    <pre data-type="8.6" data-cps="95"><span class="p">$</span> wallet build --as alice --id cloister \
+   --party 3 --atomic --sponsor 0 --fee 0.01 \
+   --leg 2:3:5:usd --leg 3:2:0.4:qor
+unsigned -> swap.hex  (14048 B)
+<span class="p">$</span> wallet sign --as alice    --in swap.hex
+<span class="g">alice signed as sender (ML-DSA-87, 4627 B)</span>
+<span class="p">$</span> wallet sign --as carol    --in swap.hex
+<span class="g">carol signed as party (ML-DSA-87, 4627 B)</span>
+<span class="p">$</span> wallet sign --as operator --in swap.hex
+<span class="g">operator signed as sponsor (ML-DSA-87, 4627 B)</span>
+<span class="p">$</span> wallet send --in swap.hex --id cloister
+accepted by the sequencer: id 1e7e35fe12…</pre>
+  </div>
+  <div class="shot" style="left:1010px;top:290px;width:820px;height:540px" data-at="17.4" data-anim="fade">
+    <img src="shots/tx_narrow_full.png" data-pan="18.5,26.5,0,-504" alt="">
+  </div>
+  <div class="caption">
+    <span data-cap="0.3">A <b>frame transaction</b> is a list of frames: who verifies, who pays, then the actions.</span>
+    <span data-cap="6">One <b>sighash</b> covers every frame, so each party signs <b>once</b> with ML-DSA-87, however many legs there are.</span>
+    <span data-cap="12">Atomic legs apply <b>all or none</b>: a swap with no escrow contract. Verify frames never change state.</span>
+    <span data-cap="17.4">A <b>sponsor</b> pays the gas, so users need no L1 QOR. Every frame is decoded in our explorer.</span>
+    <span data-cap="23">A <b>GUARD</b> frame can also lock a transaction until a chosen batch, enforced in the circuit.</span>
+  </div>
+</section>
+
+<!-- 4. BATCHING -->
+<section class="scene" id="s4" data-start="49" data-dur="21">
+  <div class="grid"></div>
+  <div class="label" data-at="0" data-anim="fade">2 · <b>TRANSACTION BATCHING</b></div>
+  <div class="h1" style="font-size:66px" data-at="0.2" data-anim="up">Many transactions, <em>one sealed post, one proof</em>.</div>
+  <div class="txc" style="left:96px;top:290px;height:100px" data-at="1.2" data-anim="fly"><div class="t">frame tx · swap</div><div class="s">3 signers · 2 legs</div></div>
+  <div class="txc" style="left:96px;top:400px;height:100px" data-at="1.6" data-anim="fly"><div class="t">frame tx · payroll</div><div class="s">3 actions</div></div>
+  <div class="txc" style="left:96px;top:510px;height:100px" data-at="2.0" data-anim="fly"><div class="t">frame tx · onboard</div><div class="s">new key, sponsored</div></div>
+  <div class="txc" style="left:96px;top:620px;height:100px" data-at="2.4" data-anim="fly"><div class="t">frame tx · withdraw</div><div class="s">to an L1 address</div></div>
+  <div class="arrow" style="left:400px;top:505px;width:100px" data-at="3.2" data-anim="grow"></div>
+  <div class="flow-box" style="left:520px;top:345px;width:420px;height:320px" data-at="3.4" data-anim="pop"><h3>BATCH</h3><p>up to 4 frame txs<br>× 3 actions × 3 co-signers<br>sequencer orders &amp; executes</p></div>
+  <div class="arrow" style="left:950px;top:505px;width:110px" data-at="5" data-anim="grow"></div>
+  <div class="flow-box" style="left:1085px;top:345px;width:330px;height:320px;border-color:var(--stamp)" data-at="5.2" data-anim="pop"><h3 style="color:var(--stamp)">SEALED</h3><p>ML-KEM-1024 envelope to every member, padded to hide its size</p></div>
+  <div class="arrow" style="left:1425px;top:505px;width:100px" data-at="6.8" data-anim="grow"></div>
+  <div class="flow-box" style="left:1550px;top:345px;width:290px;height:320px" data-at="7" data-anim="pop"><h3>QORECHAIN</h3><p>1 post<br>1 Groth16 proof<br>1 ML-DSA anchor</p></div>
+  <div class="term" style="left:96px;top:752px;width:1744px;height:150px" data-at="9.5" data-anim="fade">
+    <div class="bar"><i></i><i></i><i></i>&nbsp;sequencer · cloister</div>
+    <pre style="font-size:21px;padding:12px 22px" data-type="9.8" data-cps="120">[seq] cloister batch 0: sealed bundle of 2 signed frame tx(s) posted (36215 B, members only)
+[seq] cloister batch 0: 2 frame tx(s), circuit v3 proof <span class="g">verified on chain</span>; status <span class="g">finalized</span></pre>
+  </div>
+  <div class="caption">
+    <span data-cap="0.3">The sequencer <b>batches</b> frame transactions: up to 4 per batch, 3 actions and 3 co-signers each.</span>
+    <span data-cap="5">The batch is sealed with <b>ML-KEM-1024</b> to the members; the chain refuses anything that is not a proper envelope.</span>
+    <span data-cap="9.5">One post and one proof per batch: about <b>0.8M gas</b> to verify, whatever the batch holds.</span>
+    <span data-cap="15.5">A relayer forwards transactions and is repaid <b>inside the rollup</b>, from each fee.</span>
+  </div>
+</section>
+
+<!-- 5. ZK -->
+<section class="scene" id="s5" data-start="70" data-dur="27">
+  <div class="grid"></div>
+  <div class="label" data-at="0" data-anim="fade">3 · <b>VALIDITY PROOF</b></div>
+  <div class="h1" style="font-size:66px" data-at="0.2" data-anim="up">Every batch is proven. <em>QoreChain verifies it.</em></div>
+  <div class="check" style="top:300px" data-at="1.4" data-anim="left"><span class="ok">✓</span>balances never negative, never past 2^64</div>
+  <div class="check" style="top:362px" data-at="2.0" data-anim="left"><span class="ok">✓</span>value conserved per asset; supply ≤ L1 escrow</div>
+  <div class="check" style="top:424px" data-at="2.6" data-anim="left"><span class="ok">✓</span>actions only debit the sender or a co-signer</div>
+  <div class="check" style="top:486px" data-at="3.2" data-anim="left"><span class="ok">✓</span>nonces, time windows, atomic groups</div>
+  <div class="check" style="top:548px" data-at="3.8" data-anim="left"><span class="ok">✓</span>withdrawals in the chain's own SHAKE-256 tree</div>
+  <div class="check" style="top:610px" data-at="4.4" data-anim="left"><span class="ok">✓</span>a record of every tx, inside the state root</div>
+  <div class="card" style="left:1130px;top:300px;width:700px" data-at="5.5" data-anim="up">
+    <div class="big-stat">1,586,035</div><div class="small">constraints · Groth16 over BLS12-381 · gnark</div>
+    <div style="margin-top:22px" class="small">4 public inputs</div>
+    <div style="margin-top:10px"><span class="pill">prev_state_root</span><span class="pill">state_root</span><span class="pill">data_hash</span><span class="pill">withdrawals_root</span></div>
+  </div>
+  <div style="position:absolute;left:200px;right:200px;top:845px;height:4px;background:rgba(237,224,106,.35)" data-at="13" data-anim="fade"></div>
+  <div class="tl" style="left:180px;top:770px" data-at="13.2" data-anim="up"><div class="what">batch 4 posted</div><div class="dot"></div><div class="time">23:04:10</div></div>
+  <div class="tl" style="left:810px;top:770px" data-at="14.4" data-anim="up"><div class="what">proof verified · final</div><div class="dot"></div><div class="time">23:04:18</div></div>
+  <div class="tl" style="left:1440px;top:770px" data-at="15.6" data-anim="up"><div class="what">0.5 QOR paid on L1</div><div class="dot"></div><div class="time">23:04:24</div></div>
+  <div class="stamp" style="left:1250px;top:615px;font-size:44px" data-at="18" data-anim="pop">NO CHALLENGE WINDOW<small>FINAL IN THE SAME BLOCK</small></div>
+  <div class="caption">
+    <span data-cap="0.3">A <b>Groth16 circuit</b> proves every rule of the ledger for the whole batch.</span>
+    <span data-cap="5.5">QoreChain checks the proof against four public inputs and stores the new <b>state root</b>.</span>
+    <span data-cap="13">On the live rollup: posted, verified and <b>final in 8 seconds</b>; the withdrawal was paid on L1 <b>14 seconds</b> after the post.</span>
+    <span data-cap="20">Optimistic rollups wait an hour or more to be safe. A validity proof is final when the chain accepts it.</span>
+  </div>
+</section>
+
+<!-- 6. SKIPPED SWAP -->
+<section class="scene" id="s6" data-start="97" data-dur="27">
+  <div class="grid"></div>
+  <div class="label" data-at="0" data-anim="fade">4 · <b>THE CIRCUIT CHECKS WHAT DID NOT HAPPEN</b> · LIVE, BATCH 3</div>
+  <div class="h1" style="font-size:62px" data-at="0.2" data-anim="up">A swap that <em>cannot</em> apply.</div>
+  <div class="leg" style="top:260px" data-at="1.3" data-anim="left"><span class="mono" style="color:var(--canary);font-size:24px">LEG 1</span>alice → carol · 1 USD<span class="st" style="background:var(--green);color:var(--ink)">CAN PAY</span></div>
+  <div class="leg" style="top:376px" data-at="2.1" data-anim="left"><span class="mono" style="color:var(--canary);font-size:24px">LEG 2</span>carol → alice · 5,000 QOR<span class="st" style="background:var(--red);color:var(--ink)">HOLDS ~100</span></div>
+  <div class="strike" style="top:308px;width:860px" data-at="4.2" data-anim="grow"></div>
+  <div class="strike" style="top:424px;width:860px" data-at="4.5" data-anim="grow"></div>
+  <div class="card" style="left:96px;top:500px;width:900px;border-color:var(--stamp)" data-at="5" data-anim="up"><span style="font-size:30px;font-weight:600">Both legs skipped (atomic). Fee still charged. The proof <b style="color:var(--canary)">must show a leg fails</b>, or the chain rejects the batch.</span></div>
+  <div class="term" style="left:1040px;top:250px;width:790px;height:560px" data-at="9" data-anim="fade">
+    <div class="bar"><i></i><i></i><i></i>&nbsp;receipts check-tx · anyone, no keys</div>
+    <pre style="font-size:21.5px" data-type="9.3" data-cps="85"><span class="p">$</span> check-tx cloister-batch3-skipped-swap.json \
+           skipped-swap.tx.hex
+<span class="g">VALID</span>  cloister batch 3, slot 0: the proof is for
+       this signed transaction and reaches the
+       chain's state root
+  action 1: <span class="r">DID NOT APPLY</span> (the circuit shows it
+            could not have)
+  action 2: <span class="r">DID NOT APPLY</span>
+
+<span class="p">$</span> check-tx cloister-batch3-skipped-swap.json \
+           another-swap.tx.hex
+<span class="r">INVALID</span> the digest of this transaction is not
+        the record's digest: what was executed
+        is not what was signed</pre>
+  </div>
+  <div class="caption">
+    <span data-cap="0.3">On the live rollup, carol co-signed a swap she could not fund.</span>
+    <span data-cap="5">Both legs were skipped and the fee was charged, and the circuit <b>proved</b> one leg could not apply. A sequencer cannot censor a valid action and keep the fee.</span>
+    <span data-cap="12.5">Each record carries a <b>digest of what was signed</b>. A 1 KB <b>inclusion proof</b> ties it to the chain's state root.</span>
+    <span data-cap="19.5">Show it your signed transaction: <b>VALID</b>. Show it any other: <b>INVALID</b>.</span>
+  </div>
+</section>
+
+<!-- 7. WATCHTOWER -->
+<section class="scene" id="s7" data-start="124" data-dur="26">
+  <div class="grid"></div>
+  <div class="label" data-at="0" data-anim="fade">5 · <b>MEMBER WATCHTOWER</b></div>
+  <div class="h1" style="font-size:62px" data-at="0.2" data-anim="up">An independent member <em>re-runs every batch</em>.</div>
+  <div class="term" style="left:96px;top:250px;width:1060px;height:600px" data-at="1.2" data-anim="fade">
+    <div class="bar"><i></i><i></i><i></i>&nbsp;watchtower --sign --replay --alerts</div>
+    <pre style="font-size:19px;line-height:1.55" data-type="1.6" data-cps="230">batch 0 [finalized] OK  <span class="g">✓link ✓decrypt ✓index ✓count ✓structure</span>
+                        <span class="g">✓signature ✓window ✓reexecution</span>
+batch 1 [finalized] OK  <span class="g">✓ … ✓reexecution</span>
+batch 2 [finalized] OK  <span class="g">✓ … ✓reexecution</span>
+batch 3 [finalized] OK  <span class="g">✓ … ✓reexecution</span>
+batch 4 [finalized] OK  <span class="g">✓ … ✓reexecution</span>
+batch 5 [finalized] OK  <span class="g">✓ … ✓reexecution</span>
+batch 6 [finalized] OK  <span class="g">✓ … ✓reexecution</span>
+batch 7 [finalized] OK  <span class="g">✓ … ✓reexecution</span>
+<span class="g">no alerts</span>
+<span class="g">all checked batches pass</span>
+verdicts signed by qor1lyu0f…dap5mzkad  <span class="d">(ML-DSA-87)</span>
+
+<span class="p">$</span> receipts verify --all
+<span class="g">all 35 receipt(s) valid</span></pre>
+  </div>
+  <div class="shot" style="left:1200px;top:250px;width:640px;height:600px" data-at="5" data-anim="fade">
+    <img src="shots/batch3_narrow_full.png" data-pan="6,23,0,-1152" alt="">
+  </div>
+  <div class="caption">
+    <span data-cap="0.3">A member <b>watchtower</b> decrypts each batch and checks the hash link and every <b>ML-DSA-87</b> signature.</span>
+    <span data-cap="7">It <b>re-executes every batch from genesis</b>: all 8 replayed roots equal the roots on chain.</span>
+    <span data-cap="13">It signs a verdict per batch, and raises alerts for stalls, gaps and any change of the verification key.</span>
+    <span data-cap="19">Anyone can verify the settlement receipts against live chain state, with no keys.</span>
+  </div>
+</section>
+
+<!-- 8. RIGOR AND LIMITS -->
+<section class="scene" id="s8" data-start="150" data-dur="17">
+  <div class="grid"></div>
+  <div class="label" data-at="0" data-anim="fade">6 · <b>HOW WE KNOW, AND WHAT IT IS NOT</b></div>
+  <div class="card" style="left:96px;top:150px;width:840px;height:600px" data-at="0.3" data-anim="up">
+    <div class="big-stat">70 / 70</div><div class="small">circuit rules shown necessary: remove any one and a test fails</div>
+    <div class="big-stat" style="margin-top:30px">1,500</div><div class="small">random batches agree with an independent reference and the circuit</div>
+    <div class="big-stat" style="margin-top:30px">26</div><div class="small">threats in THREAT_MODEL.md, each with what covers it</div>
+  </div>
+  <div class="card" style="left:990px;top:150px;width:840px;height:600px;border-color:var(--stamp)" data-at="3" data-anim="up">
+    <div style="font-weight:900;font-variation-settings:'wdth' 80;font-size:44px;color:var(--stamp)">Honest limits</div>
+    <div class="small" style="margin-top:22px;font-size:28px;line-height:1.35">• The Groth16 proof is classical, not post-quantum. The chain's STARK mode is paused.<br><br>• Signatures are checked by watchtowers, not yet in the circuit. A hash-based in-circuit signature is prototyped.<br><br>• Members see all data. The key came from a single-party setup.</div>
+  </div>
+  <div class="caption">
+    <span data-cap="0.3">Every circuit rule has a test that fails without it, and random batches are checked against an independent reference.</span>
+    <span data-cap="8">And we say what it is not: LIMITS.md and THREAT_MODEL.md list every gap.</span>
+  </div>
+</section>
+
+<!-- 9. CLOSE -->
+<section class="scene" id="s9" data-start="167" data-dur="10">
+  <div class="grid"></div>
+  <div class="h1" style="top:130px;font-size:96px" data-at="0" data-anim="up">Verify it yourself.</div>
+  <div class="term" style="left:96px;top:300px;width:1728px;height:250px" data-at="0.6" data-anim="fade">
+    <div class="bar"><i></i><i></i><i></i>&nbsp;no keys needed</div>
+    <pre style="font-size:28px" data-type="0.9" data-cps="110"><span class="p">$</span> git clone https://github.com/SoarinSkySagar/cloister &amp;&amp; pnpm install
+<span class="p">$</span> pnpm --filter @cloister/receipts cli verify --all</pre>
+  </div>
+  <div style="position:absolute;left:96px;top:610px;font-size:40px;font-weight:700" data-at="2.5" data-anim="up">Rollup <span class="mono" style="color:var(--canary)">cloister</span> · qorechain-diana · github.com/SoarinSkySagar/cloister</div>
+  <div style="position:absolute;left:96px;top:690px;font-size:30px;font-weight:500;opacity:.85" data-at="3.2" data-anim="up">Built AI-natively with Claude Code: the humans decide and review; AI_USAGE.md logs the rest.</div>
+  <div class="caption"><span data-cap="0.3"><b>Cloister</b>: frame transactions, batched, sealed, proven and watched. Live on QoreChain.</span></div>
+</section>
+
+<div class="progress" id="progress"></div>
+
+<script>
+const TOTAL = 177;
+const clamp = (x) => Math.max(0, Math.min(1, x));
+const ease = (x) => 1 - Math.pow(1 - clamp(x), 3);
+const scenes = [...document.querySelectorAll(".scene")].map((el) => ({ el, start: +el.dataset.start, dur: +el.dataset.dur }));
+// remember the full text of typed blocks (HTML with spans): we reveal by character count over text nodes
+for (const pre of document.querySelectorAll("[data-type]")) pre._html = pre.innerHTML;
+
+function typeInto(pre, n) {
+  // rebuild from the original HTML, keeping only the first n visible characters
+  const tmp = document.createElement("div");
+  tmp.innerHTML = pre._html;
+  let left = n;
+  const walk = (node) => {
+    for (const c of [...node.childNodes]) {
+      if (c.nodeType === 3) {
+        if (left <= 0) { c.remove(); continue; }
+        if (c.data.length > left) { c.data = c.data.slice(0, left); left = 0; } else left -= c.data.length;
+      } else { walk(c); if (left <= 0 && !c.textContent.length) c.remove(); }
+    }
+  };
+  walk(tmp);
+  pre.innerHTML = tmp.innerHTML + (n < pre._len ? '<span style="background:#ede06a;color:#ede06a">_</span>' : "");
+}
+for (const pre of document.querySelectorAll("[data-type]")) { const t = document.createElement("div"); t.innerHTML = pre._html; pre._len = t.textContent.length; }
+
+window.render = function (t) {
+  document.getElementById("progress").style.width = (100 * t / TOTAL) + "%";
+  for (const s of scenes) {
+    const local = t - s.start;
+    const fadeIn = clamp(local / 0.5), fadeOut = clamp((s.dur - local) / 0.5);
+    const vis = local > -0.01 && local < s.dur + 0.01;
+    s.el.style.opacity = vis ? Math.min(fadeIn, fadeOut) : 0;
+    s.el.style.display = vis ? "block" : "none";
+    if (!vis) continue;
+    for (const el of s.el.querySelectorAll("[data-at]")) {
+      const at = +el.dataset.at, until = el.dataset.until ? +el.dataset.until : 1e9;
+      const p = ease((local - at) / 0.6);
+      const q = clamp((until - local) / 0.4);
+      const a = el.dataset.anim;
+      let tf = "";
+      if (a === "up") tf = `translateY(${(1 - p) * 40}px)`;
+      if (a === "left") tf = `translateX(${(1 - p) * -60}px)`;
+      if (a === "pop") tf = `scale(${0.6 + 0.4 * ease((local - at) / 0.35)}) ${el.classList.contains("stamp") ? "rotate(-6deg)" : ""}`;
+      if (a === "fly") tf = `translateX(${(1 - ease((local - at) / 0.9)) * -500}px)`;
+      if (a === "grow") { el.style.transform = `scaleX(${p})`; el.style.opacity = local >= at ? 1 : 0; continue; }
+      el.style.opacity = Math.min(local >= at ? p : 0, q);
+      if (tf) el.style.transform = tf;
+    }
+    for (const pre of s.el.querySelectorAll("[data-type]")) {
+      const at = +pre.dataset.type, cps = +pre.dataset.cps;
+      const n = Math.max(0, Math.floor((local - at) * cps));
+      if (pre._n !== n) { pre._n = n; typeInto(pre, Math.min(n, pre._len)); }
+    }
+    for (const img of s.el.querySelectorAll("[data-pan]")) {
+      const [a, b, y0, y1] = img.dataset.pan.split(",").map(Number);
+      const p = clamp((local - a) / (b - a));
+      const e = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+      img.style.transform = `translateY(${y0 + (y1 - y0) * e}px)`;
+    }
+    const caps = [...s.el.querySelectorAll("[data-cap]")];
+    let cur = null;
+    for (const c of caps) if (local >= +c.dataset.cap) cur = c;
+    for (const c of caps) {
+      const next = caps[caps.indexOf(c) + 1];
+      const end = next ? +next.dataset.cap : s.dur;
+      const inP = clamp((local - +c.dataset.cap) / 0.3), outP = clamp((end - local) / 0.3);
+      c.style.display = c === cur ? "inline" : "none";
+      c.style.opacity = c === cur ? Math.min(inP, next ? outP : 1) : 0;
+    }
+  }
+};
+window.TOTAL = TOTAL;
+window.render(0);
+</script>
+</body>
+</html>
